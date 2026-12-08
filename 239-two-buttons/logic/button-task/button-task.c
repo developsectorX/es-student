@@ -4,9 +4,9 @@
 
 #include "systime/systime.h"
 
-#define BUTTON_DEBOUNCE_US 20000u
-#define BUTTON_LONG_PRESS_MS 1000u
-#define BUTTON_LONG_PRESS_US 1000000u
+#define BUTTON_DEBOUNCE_US 20000
+#define BUTTON_LONG_PRESS_MS 1000
+#define BUTTON_LONG_PRESS_US 1000000
 
 typedef enum
 {

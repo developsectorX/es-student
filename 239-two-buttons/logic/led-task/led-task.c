@@ -10,7 +10,7 @@ static uint32_t led_period_ms = 1000u;
 static uint64_t led_last_toggle_us = 0u;
 static bool led_output_on = false;
 
-static const uint32_t led_period_cycle[] = {250u, 500u, 1000u};
+static const uint32_t led_period_cycle[] = {250, 500, 1000};
 
 static void led_task_apply_output(bool on)
 {
