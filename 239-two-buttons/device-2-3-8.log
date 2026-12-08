@@ -1,5 +1,5 @@
 задание: 2.3.8
-проект: 231-firmware-template
+проект: 239-two-buttons
 устройство: 2e8a:000a
 серийный номер: 53032847211F4C1C
 порт: COM4
@@ -22,7 +22,7 @@
    1.569 --> info
    1.632 <-- info
    1.632 <-- name: es-two-buttons
-   1.632 <-- version: 2.0.0
+   1.632 <-- version: 1.0.0
    1.632 <-- project: 239-two-buttons
    1.632 <-- repo: https://github.com/developsectorX/es-student
    1.632 <-- board: pico
