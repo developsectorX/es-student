@@ -78,7 +78,7 @@ static bme280_status_t wait_for_ready(bme280_t *s, bool after_reset)
 
     if (s->log)
     {
-        s->log(s->interface, after_reset ? "Датчик долго не выходил из сброса" : "Датчик долго не завершал измерение");
+        s->log(s->interface, after_reset ? "Датчик долго не выходил из сброса" : "Истекло время ожидания измерения");
     }
     return BME280_TIMEOUT;
 }

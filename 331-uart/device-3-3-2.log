@@ -3,7 +3,7 @@
 устройство: 2e8a:000a
 серийный номер: 53032847211F4C1C
 порт: COM4
-начало: 2026-12-08T20:23:25
+начало: 2026-12-08T21:23:25
    0.001 --> 
    0.555 --> help
    0.556 <-- help
@@ -52,7 +52,7 @@
    4.135 <-- loop: pins
    4.575 --> echo ping
    4.638 <-- echo ping
-   4.638 <-- rx:  err: none
+   4.638 <-- rx: ping err: none
    5.078 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
    5.140 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
    5.140 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none

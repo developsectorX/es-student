@@ -3,7 +3,7 @@
 устройство: 2e8a:000a
 серийный номер: 53032847211F4C1C
 порт: COM4
-начало: 2026-12-08T20:28:37
+начало: 2026-12-08T21:28:37
    0.000 --> 
    0.503 --> help
    0.506 <-- help
@@ -38,28 +38,27 @@
    1.584 <-- serial: 53032847211F4C1C
    1.584 <-- chip: manufacturer 0x0cc, part 0x0c60, revision 1
    1.584 <-- pico-sdk: 2.3.0
-   2.536 --> loop pins
-   2.600 <-- loop pins
-   2.600 <-- loop: pins
-   3.045 --> parity none none
+   2.547 --> loop pins
+   2.609 <-- loop pins
+   3.047 --> parity none none
    3.109 <-- parity none none
    3.109 <-- parity: uart0 none, uart1 none
-   3.551 --> baud_shift 0
-   3.614 <-- baud_shift 0
-   3.614 <-- baud_shift: uart1 115207 baud
-   4.060 --> block irq
-   4.123 <-- block irq
-   4.123 <-- block irq: 64/64 mismatch, err: none
-   4.568 --> block poll
-   4.631 <-- block poll
-   4.631 <-- block poll: 32/64 mismatch, err: OE
-   5.077 --> block irq
+   3.547 --> baud_shift 0
+   3.609 <-- baud_shift 0
+   3.609 <-- baud_shift: uart1 115207 baud
+   4.048 --> block irq
+   4.109 <-- block irq
+   4.109 <-- block irq: 64/64 match, err: none
+   4.562 --> block poll
+   4.609 <-- block poll
+   4.609 <-- block poll: 32/64 match, err: OE
+   5.078 --> block irq
    5.140 <-- block irq
-   5.140 <-- block irq: 64/64 mismatch, err: none
-   5.584 --> block poll
-   5.648 <-- block poll
-   5.648 <-- block poll: 32/64 mismatch, err: OE
-   6.093 --> block xx
-   6.157 <-- block xx
-   6.157 <-- error: usage block irq|poll
+   5.140 <-- block irq: 64/64 match, err: none
+   5.609 --> block poll
+   5.655 <-- block poll
+   5.655 <-- block poll: 32/64 match, err: OE
+   6.156 --> block xx
+   6.202 <-- block xx
+   6.219 <-- error: usage block irq|poll
 итог: отправлено кадров 11, принято строк 47
