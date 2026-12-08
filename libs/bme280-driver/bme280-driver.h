@@ -1,6 +1,8 @@
 #ifndef BME280_DRIVER_H
 #define BME280_DRIVER_H
 
+#pragma once
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
