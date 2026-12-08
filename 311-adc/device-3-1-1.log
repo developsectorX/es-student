@@ -1,0 +1,47 @@
+задание: 3.1.1
+проект: 311-adc
+устройство: 2e8a:000a
+серийный номер: 53032847211F4C1C
+порт: COM4
+начало: 2026-12-08T19:56:31
+   0.001 --> 
+   0.561 --> help
+   0.563 <-- help
+   0.563 <-- help             list of commands
+   0.563 <-- info             device passport
+   0.563 <-- uptime           time since reset
+   0.563 <-- led_enable       turn led on
+   0.563 <-- led_disable      turn led off
+   0.563 <-- led_blink        blink led
+   0.563 <-- led_period       set led period: led_period <period_ms>
+   0.566 <-- button           button state and press count
+   0.566 <-- pi_start         start pi calculation: pi_start [<terms>]
+   0.566 <-- pi               pi result or state
+   0.566 <-- profiling        stopwatch results
+   0.566 <-- profiling_reset  reset stopwatch results
+   0.566 <-- get_voltage      voltage on GP26, ADC input 0
+   0.566 <-- get_temp         chip temperature, degrees Celsius
+   0.566 <-- tm_start         start telemetry: tm_start [<period_ms>]
+   0.566 <-- tm_stop          stop telemetry
+   0.566 <-- charge_on        charge RC circuit through GP22
+   0.566 <-- charge_off       discharge RC circuit through GP22
+   1.577 --> info
+   1.639 <-- info
+   1.639 <-- name: es-adc
+   1.639 <-- version: 1.0.0
+   1.639 <-- project: 311-adc
+   1.639 <-- repo: https://github.com/developsectorX/es-student
+   1.639 <-- board: pico
+   1.639 <-- serial: 53032847211F4C1C
+   1.639 <-- chip: manufacturer 0x0cc, part 0x0c60, revision 1
+   1.640 <-- pico-sdk: 2.3.0
+   2.594 --> get_voltage
+   2.657 <-- get_voltage
+   2.657 <-- voltage: 0.587 V
+   3.611 --> get_voltage
+   3.674 <-- get_voltage
+   3.674 <-- voltage: 0.514 V
+   4.624 --> get_voltage
+   4.687 <-- get_voltage
+   4.687 <-- voltage: 0.630 V
+итог: отправлено кадров 6, принято строк 34

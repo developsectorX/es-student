@@ -1,0 +1,8 @@
+R_kohm = 2
+C_uf = 470
+tau_expected_s = 0.940
+tau_min_s = 0.714
+tau_max_s = 1.184
+tau_charge_s = 1.080
+tau_discharge_s = 1.070
+result = ok

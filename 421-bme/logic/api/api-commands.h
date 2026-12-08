@@ -1,0 +1,15 @@
+#pragma once
+
+#include <stdint.h>
+#include "stdio-text-protocol/stdio-text-protocol.h"
+
+typedef void (*api_cb_t)(const command_t *cmd);
+
+typedef struct {
+    const char *name;
+    const char *help;
+    api_cb_t cb;
+} api_command_t;
+
+extern const api_command_t api_commands[];
+extern const uint32_t api_command_count;

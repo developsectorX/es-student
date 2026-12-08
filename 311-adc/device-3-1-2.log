@@ -1,0 +1,53 @@
+задание: 3.1.2
+проект: 311-adc
+устройство: 2e8a:000a
+серийный номер: 53032847211F4C1C
+порт: COM4
+начало: 2026-12-08T19:57:35
+   0.001 --> 
+   0.503 --> info
+   0.566 <-- info
+   0.566 <-- name: es-adc
+   0.566 <-- version: 1.0.0
+   0.566 <-- project: 311-adc
+   0.566 <-- repo: https://github.com/developsectorX/es-student
+   0.566 <-- board: pico
+   0.566 <-- serial: 53032847211F4C1C
+   0.566 <-- chip: manufacturer 0x0cc, part 0x0c60, revision 1
+   0.566 <-- pico-sdk: 2.3.0
+   1.516 --> help
+   1.519 <-- help
+   1.519 <-- help             list of commands
+   1.519 <-- info             device passport
+   1.519 <-- uptime           time since reset
+   1.519 <-- led_enable       turn led on
+   1.519 <-- led_disable      turn led off
+   1.519 <-- led_blink        blink led
+   1.519 <-- led_period       set led period: led_period <period_ms>
+   1.520 <-- button           button state and press count
+   1.520 <-- pi_start         start pi calculation: pi_start [<terms>]
+   1.520 <-- pi               pi result or state
+   1.520 <-- profiling        stopwatch results
+   1.520 <-- profiling_reset  reset stopwatch results
+   1.520 <-- get_voltage      voltage on GP26, ADC input 0
+   1.520 <-- get_temp         chip temperature, degrees Celsius
+   1.520 <-- tm_start         start telemetry: tm_start [<period_ms>]
+   1.520 <-- tm_stop          stop telemetry
+   1.520 <-- charge_on        charge RC circuit through GP22
+   1.520 <-- charge_off       discharge RC circuit through GP22
+   2.534 --> uptime
+   2.596 <-- uptime
+   2.596 <-- uptime: 79672 ms
+   3.550 --> get_temp
+   3.613 <-- get_temp
+   3.613 <-- temp: 22.5 C
+   4.567 --> get_temp
+   4.630 <-- get_temp
+   4.630 <-- temp: 22.5 C
+   5.582 --> get_temp
+   5.646 <-- get_temp
+   5.646 <-- temp: 22.9 C
+   6.597 --> get_voltage
+   6.660 <-- get_voltage
+   6.660 <-- voltage: 0.651 V
+итог: отправлено кадров 8, принято строк 38

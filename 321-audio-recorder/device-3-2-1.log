@@ -1,0 +1,88 @@
+задание: 3.2.1
+проект: 321-audio-recorder
+устройство: 2e8a:000a
+серийный номер: 53032847211F4C1C
+порт: COM4
+начало: 2026-12-08T20:08:15
+   0.001 --> 
+   0.560 --> help
+   0.562 <-- help
+   0.562 <-- help             list of commands
+   0.562 <-- info             device passport
+   0.562 <-- uptime           time since reset
+   0.562 <-- led_enable       turn led on
+   0.562 <-- led_disable      turn led off
+   0.562 <-- led_blink        blink led
+   0.562 <-- led_period       set led period: led_period <period_ms>
+   0.563 <-- button           button state and press count
+   0.563 <-- pi_start         start pi calculation: pi_start [<terms>]
+   0.563 <-- pi               pi result or state
+   0.563 <-- profiling        stopwatch results
+   0.563 <-- profiling_reset  reset stopwatch results
+   0.564 <-- get_voltage      voltage on GP26, ADC input 0
+   0.564 <-- get_temp         chip temperature, degrees Celsius
+   0.564 <-- tm_start         start telemetry: tm_start [<period_ms>]
+   0.564 <-- tm_stop          stop telemetry
+   0.564 <-- charge_on        charge RC circuit through GP22
+   0.564 <-- charge_off       discharge RC circuit through GP22
+   0.568 <-- timer_blink_start blink led by timer: timer_blink_start <period_ms>
+   0.568 <-- timer_blink_stop stop timer blink, number of toggles
+   0.568 <-- cap_start        capture by timer: cap_start <N> <period_us>
+   0.568 <-- cap_dump         dump timer capture
+   0.568 <-- dma_cap          capture block by DMA: dma_cap <N>
+   0.568 <-- generate_tone    tone on GP20: generate_tone <Hz>
+   0.568 <-- mic_bias         microphone DC bias
+   0.568 <-- mic_level        microphone level: mic_level [<ms>]
+   0.568 <-- stream_start     start stream: stream_start [8|16]
+   0.568 <-- stream_stop      stop stream
+   0.623 <-- wdt_enable       enable watchdog: wdt_enable <timeout_ms>
+   0.624 <-- hang             stop superloop forever
+   0.624 <-- reset_reason     reason of last reset
+   1.576 --> info
+   1.639 <-- info
+   1.639 <-- name: es-recorder
+   1.639 <-- version: 1.0.0
+   1.639 <-- project: 321-audio-recorder
+   1.639 <-- repo: https://github.com/developsectorX/es-student
+   1.639 <-- board: pico
+   1.639 <-- serial: 53032847211F4C1C
+   1.639 <-- chip: manufacturer 0x0cc, part 0x0c60, revision 1
+   1.639 <-- pico-sdk: 2.3.0
+   2.591 --> timer_blink_start 250
+   2.655 <-- timer_blink_start 250
+   2.655 <-- timer_blink: started, period 250 ms
+   3.608 --> pi_start 3000000
+   3.671 <-- pi_start 3000000
+   3.672 <-- pi: started, 3000000 terms
+   4.623 --> uptime
+   4.686 <-- uptime
+   4.686 <-- uptime: 38820 ms
+   5.638 --> info
+   5.702 <-- info
+   5.702 <-- name: es-recorder
+   5.702 <-- version: 1.0.0
+   5.702 <-- project: 321-audio-recorder
+   5.702 <-- repo: https://github.com/developsectorX/es-student
+   5.702 <-- board: pico
+   5.702 <-- serial: 53032847211F4C1C
+   5.702 <-- chip: manufacturer 0x0cc, part 0x0c60, revision 1
+   5.702 <-- pico-sdk: 2.3.0
+   6.658 --> pi
+   6.721 <-- pi
+   6.721 <-- pi: running
+   8.692 --> timer_blink_stop
+   8.756 <-- timer_blink_stop
+   8.756 <-- timer_blink: stopped, 24 toggles
+   9.707 --> timer_blink_start 100
+   9.770 <-- timer_blink_start 100
+   9.770 <-- timer_blink: started, period 100 ms
+  11.743 --> timer_blink_stop
+  11.806 <-- timer_blink_stop
+  11.806 <-- timer_blink: stopped, 20 toggles
+  12.761 --> timer_blink_start 5
+  12.824 <-- timer_blink_start 5
+  12.824 <-- error: period_ms must be 10..60000
+  13.270 --> timer_blink_start
+  13.334 <-- timer_blink_start
+  13.334 <-- error: usage timer_blink_start <period_ms>
+итог: отправлено кадров 13, принято строк 68
