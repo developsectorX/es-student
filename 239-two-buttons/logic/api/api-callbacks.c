@@ -158,45 +158,39 @@ static void cmd_pi_start(const command_t *command)
         }
     }
 
-    if (pi_task_is_running())
+    if (pi_task_start(terms))
+    {
+        printf("pi: started, %lu terms\r\n", (unsigned long)terms);
+    }
+    else
     {
         printf("error: pi is busy\r\n");
-        return;
     }
-
-    if (!pi_task_start(terms))
-    {
-        printf("error: pi is busy\r\n");
-        return;
-    }
-
-    printf("pi: started, %lu terms\r\n", (unsigned long)terms);
 }
 
 static void cmd_pi(const command_t *command)
 {
     (void)command;
 
-    if (pi_task_is_running())
+    switch (pi_task_get_state())
     {
-        printf("pi: running\r\n");
-        return;
-    }
-
-    if (!pi_task_was_started())
-    {
+    case PI_STATE_NOT_STARTED:
         printf("pi: not started\r\n");
-        return;
-    }
-
-    pi_result_t result;
-    if (pi_task_get_result(&result))
-    {
-        printf("pi: %.9f in %lu ms\r\n", result.value, (unsigned long)result.time_ms);
-    }
-    else
-    {
+        break;
+    case PI_STATE_RUNNING:
         printf("pi: running\r\n");
+        break;
+    case PI_STATE_DONE:
+    {
+        double value = 0.0;
+        uint64_t duration_ms = 0u;
+        pi_task_get_result(&value, &duration_ms);
+        printf("pi: %.9f in %lu ms\r\n", value, (unsigned long)duration_ms);
+        break;
+    }
+    default:
+        printf("pi: running\r\n");
+        break;
     }
 }
 
