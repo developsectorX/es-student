@@ -50,16 +50,16 @@
    1.643 <-- pico-sdk: 2.3.0
    2.594 --> mic_bias
    2.657 <-- mic_bias
-   2.720 <-- mic: bias 0.015 V
+   2.720 <-- mic: bias 1.243 V
    3.100 --> mic_level
    3.163 <-- mic_level
-   3.227 <-- mic: level 4.0 mV rms, peak 34.6 mV, 100 ms
+   3.227 <-- mic: level 7.0 mV rms, peak 161.6 mV, 100 ms
    3.609 --> mic_level 50
    3.672 <-- mic_level 50
-   3.672 <-- mic: level 4.4 mV rms, peak 41.9 mV, 50 ms
+   3.672 <-- mic: level 9.4 mV rms, peak 166.9 mV, 50 ms
    4.117 --> mic_level 185
    4.179 <-- mic_level 185
-   4.370 <-- mic: level 4.0 mV rms, peak 37.9 mV, 184 ms
+   4.370 <-- mic: level 6.0 mV rms, peak 159.9 mV, 184 ms
    4.623 --> mic_level 0
    4.686 <-- mic_level 0
    4.686 <-- error: ms must be 1..185

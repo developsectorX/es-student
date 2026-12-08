@@ -6,62 +6,54 @@
 #include <stdio.h>
 #include <string.h>
 
-#define BME_I2C i2c0
-#define BME_I2C_SDA 8
-#define BME_I2C_SCL 9
-#define BME_I2C_BAUD 100000
-#define BME_I2C_TIMEOUT_US 30000
+enum
+{
+    I2C_TIMEOUT_US = 30000,
+};
 
 void platform_init(void)
 {
     stdio_init_all();
 
-    i2c_init(BME_I2C, BME_I2C_BAUD);
-    gpio_set_function(BME_I2C_SDA, GPIO_FUNC_I2C);
-    gpio_set_function(BME_I2C_SCL, GPIO_FUNC_I2C);
-    gpio_pull_up(BME_I2C_SDA);
-    gpio_pull_up(BME_I2C_SCL);
+    i2c_init(i2c0, 100000);
+    gpio_disable_pulls(8);
+    gpio_set_function(8, GPIO_FUNC_I2C);   // SDA
+    gpio_disable_pulls(9);
+    gpio_set_function(9, GPIO_FUNC_I2C);   // SCL
 }
 
-bool platform_bme_read(void *iface, uint8_t reg, uint8_t *buf, size_t len)
+bool platform_bme_read(void *interface, uint8_t reg, uint8_t *buffer, size_t length)
 {
-    const platform_bme_bus_t *bus = (const platform_bme_bus_t *)iface;
-    absolute_time_t deadline = make_timeout_time_us(BME_I2C_TIMEOUT_US);
-
-    int w = i2c_write_blocking_until(BME_I2C, bus->address, &reg, 1, true, deadline);
-    if (w != 1)
-    {
+    const platform_bme_bus_t *bus = interface;
+    absolute_time_t deadline = make_timeout_time_us(I2C_TIMEOUT_US);
+    if (i2c_write_blocking_until(i2c0, bus->address, &reg, 1, true, deadline) != 1)
         return false;
-    }
 
-    int r = i2c_read_blocking_until(BME_I2C, bus->address, buf, len, false, deadline);
-    return r == (int)len;
+    return i2c_read_blocking_until(i2c0, bus->address, buffer, length, false, deadline)
+        == (int)length;
 }
 
-bool platform_bme_write(void *iface, uint8_t reg, const uint8_t *data, size_t len)
+bool platform_bme_write(void *interface, uint8_t reg, const uint8_t *data, size_t size)
 {
-    const platform_bme_bus_t *bus = (const platform_bme_bus_t *)iface;
-    uint8_t tmp[257];
-    if (len == 0 || len > (sizeof(tmp) - 1))
-    {
+    const platform_bme_bus_t *bus = interface;
+    uint8_t bytes[257];
+    if (size == 0 || size > sizeof bytes - 1)
         return false;
-    }
 
-    tmp[0] = reg;
-    memcpy(&tmp[1], data, len);
-
-    int w = i2c_write_timeout_us(BME_I2C, bus->address, tmp, len + 1, false, BME_I2C_TIMEOUT_US);
-    return w == (int)(len + 1);
+    bytes[0] = reg;
+    memcpy(bytes + 1, data, size);
+    return i2c_write_timeout_us(i2c0, bus->address, bytes, size + 1, false,
+                                I2C_TIMEOUT_US) == (int)(size + 1);
 }
 
-uint64_t platform_time_us(void *iface)
+uint64_t platform_time_us(void *interface)
 {
-    (void)iface;
+    (void)interface;
     return time_us_64();
 }
 
-void platform_bme_log(void *iface, const char *message)
+void platform_bme_log(void *interface, const char *message)
 {
-    (void)iface;
+    (void)interface;
     puts(message);
 }

@@ -2,7 +2,7 @@
 
 include(pico_sdk_import.cmake)
 
-project(311_adc C CXX ASM)
+project(311_adc)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 

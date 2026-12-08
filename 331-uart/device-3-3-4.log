@@ -49,16 +49,16 @@
    3.614 <-- baud_shift: uart1 115207 baud
    4.060 --> block irq
    4.123 <-- block irq
-   4.123 <-- block irq: 0/64 mismatch, err: none
+   4.123 <-- block irq: 64/64 mismatch, err: none
    4.568 --> block poll
    4.631 <-- block poll
-   4.631 <-- block poll: 0/64 mismatch, err: none
+   4.631 <-- block poll: 32/64 mismatch, err: OE
    5.077 --> block irq
    5.140 <-- block irq
-   5.140 <-- block irq: 0/64 mismatch, err: none
+   5.140 <-- block irq: 64/64 mismatch, err: none
    5.584 --> block poll
    5.648 <-- block poll
-   5.648 <-- block poll: 0/64 mismatch, err: none
+   5.648 <-- block poll: 32/64 mismatch, err: OE
    6.093 --> block xx
    6.157 <-- block xx
    6.157 <-- error: usage block irq|poll

@@ -38,88 +38,88 @@
    1.612 <-- serial: 53032847211F4C1C
    1.612 <-- chip: manufacturer 0x0cc, part 0x0c60, revision 1
    1.612 <-- pico-sdk: 2.3.0
-   2.572 --> loop pins
-   2.631 <-- loop pins
-   2.631 <-- loop: pins
-   3.072 --> parity none none
-   3.136 <-- parity none none
-   3.136 <-- parity: uart0 none, uart1 none
-   3.635 --> baud_shift 0
-   3.698 <-- baud_shift 0
-   3.698 <-- baud_shift: uart1 115207 baud
-   4.191 --> link ping
-   4.253 <-- link ping
-   4.253 <-- 0->1:  err: none
-   4.253 <-- 1->0:  err: none
-   4.720 --> text
-   4.772 <-- text
-   4.772 <-- text: 0 chars  err: none
-   5.272 --> baud_shift 2
-   5.328 <-- baud_shift 2
-   5.328 <-- baud_shift: uart1 117508 baud
-   5.821 --> text
-   5.877 <-- text
-   5.877 <-- text: 0 chars  err: none
-   6.357 --> baud_shift -2
-   6.412 <-- baud_shift -2
-   6.412 <-- baud_shift: uart1 112892 baud
-   6.870 --> text
-   6.935 <-- text
-   6.935 <-- text: 0 chars  err: none
-   7.375 --> baud_shift -3
-   7.438 <-- baud_shift -3
-   7.438 <-- baud_shift: uart1 111731 baud
-   7.880 --> text
-   7.942 <-- text
-   7.942 <-- text: 0 chars  err: none
-   8.399 --> baud_shift -4
-   8.461 <-- baud_shift -4
-   8.461 <-- baud_shift: uart1 110595 baud
-   8.903 --> text
-   8.966 <-- text
-   8.966 <-- text: 0 chars  err: none
-   9.446 --> baud_shift -5
-   9.501 <-- baud_shift -5
-   9.501 <-- baud_shift: uart1 109433 baud
-  10.003 --> text
-  10.053 <-- text
-  10.053 <-- text: 0 chars  err: none
-  10.552 --> baud_shift -6
-  10.602 <-- baud_shift -6
-  10.602 <-- baud_shift: uart1 108295 baud
-  11.081 --> text
-  11.132 <-- text
-  11.132 <-- text: 0 chars  err: none
-  11.638 --> baud_shift 3
-  11.700 <-- baud_shift 3
-  11.700 <-- baud_shift: uart1 118652 baud
-  12.171 --> text
-  12.233 <-- text
-  12.233 <-- text: 0 chars  err: none
-  12.678 --> baud_shift 4
-  12.740 <-- baud_shift 4
-  12.740 <-- baud_shift: uart1 119817 baud
-  13.220 --> text
-  13.283 <-- text
-  13.283 <-- text: 0 chars  err: none
-  13.738 --> baud_shift 5
-  13.788 <-- baud_shift 5
-  13.788 <-- baud_shift: uart1 120948 baud
-  14.288 --> text
-  14.342 <-- text
-  14.342 <-- text: 0 chars  err: none
-  14.834 --> baud_shift 6
-  14.896 <-- baud_shift 6
-  14.896 <-- baud_shift: uart1 122100 baud
-  15.389 --> text
-  15.451 <-- text
-  15.452 <-- text: 0 chars  err: none
-  15.893 --> baud_shift -10
-  15.955 <-- baud_shift -10
-  15.956 <-- baud_shift: uart1 103669 baud
-  16.396 --> text
-  16.459 <-- text
-  16.459 <-- text: 0 chars  err: none
+   2.546 --> loop pins
+   2.609 <-- loop pins
+   2.609 <-- loop: pins
+   3.046 --> parity none none
+   3.109 <-- parity none none
+   3.109 <-- parity: uart0 none, uart1 none
+   3.593 --> baud_shift 0
+   3.656 <-- baud_shift 0
+   3.656 <-- baud_shift: uart1 115207 baud
+   4.093 --> link ping
+   4.171 <-- link ping
+   4.171 <-- 0->1: ping err: none
+   4.171 <-- 1->0: ping err: none
+   4.593 --> text
+   4.656 <-- text
+   4.656 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   5.093 --> baud_shift 2
+   5.156 <-- baud_shift 2
+   5.156 <-- baud_shift: uart1 117508 baud
+   5.609 --> text
+   5.671 <-- text
+   5.671 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   6.109 --> baud_shift -2
+   6.171 <-- baud_shift -2
+   6.171 <-- baud_shift: uart1 112892 baud
+   6.625 --> text
+   6.687 <-- text
+   6.687 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   7.171 --> baud_shift -3
+   7.234 <-- baud_shift -3
+   7.234 <-- baud_shift: uart1 111731 baud
+   7.687 --> text
+   7.750 <-- text
+   7.750 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   8.250 --> baud_shift -4
+   8.296 <-- baud_shift -4
+   8.296 <-- baud_shift: uart1 110595 baud
+   8.750 --> text
+   8.812 <-- text
+   8.812 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   9.296 --> baud_shift -5
+   9.359 <-- baud_shift -5
+   9.359 <-- baud_shift: uart1 109433 baud
+   9.812 --> text
+   9.875 <-- text
+   9.875 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+  10.328 --> baud_shift -6
+  10.390 <-- baud_shift -6
+  10.390 <-- baud_shift: uart1 108295 baud
+  10.828 --> text
+  10.890 <-- text
+  10.890 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: FE
+  11.328 --> baud_shift 3
+  11.406 <-- baud_shift 3
+  11.406 <-- baud_shift: uart1 118652 baud
+  11.828 --> text
+  11.906 <-- text
+  11.906 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+  12.343 --> baud_shift 4
+  12.406 <-- baud_shift 4
+  12.406 <-- baud_shift: uart1 119817 baud
+  12.843 --> text
+  12.906 <-- text
+  12.906 <-- text: 32 chars 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+  13.359 --> baud_shift 5
+  13.421 <-- baud_shift 5
+  13.421 <-- baud_shift: uart1 120948 baud
+  13.859 --> text
+  13.921 <-- text
+  13.921 <-- text: 29 chars 0..&....e..(..j.....S......U. err: none
+  14.359 --> baud_shift 6
+  14.437 <-- baud_shift 6
+  14.437 <-- baud_shift: uart1 122100 baud
+  14.859 --> text
+  14.921 <-- text
+  14.921 <-- text: 29 chars .,.....q......v.J..........5. err: none
+  15.375 --> baud_shift -10
+  15.437 <-- baud_shift -10
+  15.437 <-- baud_shift: uart1 103669 baud
+  15.875 --> text
+  15.937 <-- text
+  15.937 <-- text: 32 chars pqrstuvwxy...................... err: FE
   16.900 --> baud_shift 0
   16.963 <-- baud_shift 0
   16.963 <-- baud_shift: uart1 115207 baud

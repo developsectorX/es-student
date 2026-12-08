@@ -1,99 +1,93 @@
-#include "slave.h"
-
+#include "logic/slave/slave.h"
 #include "platform/platform.h"
+
 #include <stdatomic.h>
+#include <stdbool.h>
 
-static atomic_uchar g_led;
+// Состояние видно обработчику I2C, а суперциклу читает его.
+static _Atomic uint8_t led_state;
 
-static uint8_t reg_read(uint8_t reg)
+static uint8_t read_register(uint8_t reg)
 {
     if (reg == SLAVE_REG_STATE)
     {
-        return atomic_load(&g_led) ? 1 : 0;
+        return atomic_load_explicit(&led_state, memory_order_relaxed);
     }
+
     return 0xFF;
 }
 
-static void reg_write(uint8_t reg, uint8_t value)
+static void write_register(uint8_t reg, uint8_t value)
 {
-    if (reg == SLAVE_REG_CMD)
+    if (reg == SLAVE_REG_CMD && (value == 'e' || value == 'd'))
     {
-        if (value == 'e')
-        {
-            atomic_store(&g_led, 1);
-        }
-        else if (value == 'd')
-        {
-            atomic_store(&g_led, 0);
-        }
+        atomic_store_explicit(&led_state, value == 'e', memory_order_relaxed);
     }
-    else if (reg == SLAVE_REG_STATE)
+    else if (reg == SLAVE_REG_STATE && value <= 1)
     {
-        if (value == 0 || value == 1)
-        {
-            atomic_store(&g_led, value);
-        }
+        atomic_store_explicit(&led_state, value, memory_order_relaxed);
     }
 }
 
-static enum {
-    SPI_WAIT_CMD,
-    SPI_WAIT_DATA,
-    SPI_DONE
-} spi_state;
-
-static uint8_t spi_reg;
-static bool spi_is_read;
-
-static void spi_handle_byte(uint8_t byte)
+static enum
 {
-    if (spi_state == SPI_WAIT_CMD)
+    SPI_COMMAND,
+    SPI_DATA,
+    SPI_DONE
+} spi_phase;
+
+static uint8_t spi_register;
+static bool spi_reading;
+
+static void handle_spi_byte(uint8_t byte)
+{
+    switch (spi_phase)
     {
-        spi_reg = (uint8_t)(byte & 0x7Fu);
-        spi_is_read = (byte & 0x80u) != 0;
-        if (spi_is_read)
+    case SPI_COMMAND:
+        spi_register = byte & 0x7F;
+        spi_reading = (byte & 0x80) != 0;
+        if (spi_reading)
         {
-            platform_spi_slave_put(reg_read(spi_reg));
+            platform_spi_slave_reply(read_register(spi_register));
         }
         else
         {
-            platform_spi_slave_put(0x00);
+            platform_spi_slave_reply(0x00);
         }
-        spi_state = SPI_WAIT_DATA;
-    }
-    else if (spi_state == SPI_WAIT_DATA)
-    {
-        if (!spi_is_read)
+        spi_phase = SPI_DATA;
+        break;
+    case SPI_DATA:
+        if (!spi_reading)
         {
-            reg_write(spi_reg, byte);
+            write_register(spi_register, byte);
         }
-        spi_state = SPI_DONE;
+        spi_phase = SPI_DONE;
+        break;
+    case SPI_DONE:
+        break;
     }
-    /* SPI_DONE: ignore until deselect */
 }
 
-void slave_init(void)
+void slave_device_init(void)
 {
-    atomic_store(&g_led, 0);
-    spi_state = SPI_WAIT_CMD;
-    spi_reg = 0;
-    spi_is_read = false;
-    platform_slave_setup(SLAVE_ADDR, reg_read, reg_write);
+    platform_slave_init(SLAVE_I2C_ADDRESS, read_register, write_register);
 }
 
-void slave_poll(void)
+void slave_device_handle(void)
 {
-    uint8_t b;
-    while (platform_spi_slave_try_read(&b))
+    uint8_t byte;
+    while (platform_spi_slave_receive(&byte))
     {
-        spi_handle_byte(b);
+        handle_spi_byte(byte);
     }
 
-    if (spi_state != SPI_WAIT_CMD && !platform_spi_slave_is_selected())
+    if (spi_phase != SPI_COMMAND && !platform_spi_slave_selected())
     {
-        platform_spi_slave_begin();
-        spi_state = SPI_WAIT_CMD;
+        /* После выбора начинаем с нового обмена, сброс по этой логике. */
+        platform_spi_slave_reset();
+
+        spi_phase = SPI_COMMAND;
     }
 
-    platform_led(atomic_load(&g_led) != 0);
+    platform_led_set(atomic_load_explicit(&led_state, memory_order_relaxed) != 0);
 }

@@ -1,5 +1,5 @@
-#include "logic/logic.h"
-#include "logic/api/api.h"
+#include "api/api.h"
+#include "logic.h"
 #include "platform/platform.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
 
@@ -12,11 +12,11 @@ int main(void)
 
     while (1)
     {
-        const command_t *cmd = stdio_text_protocol_handle();
-        if (cmd != NULL)
+        const command_t *command = stdio_text_protocol_handle();
+        if (command != NULL)
         {
-            api_handle(cmd);
+            api_handle(command);
         }
-        logic_tick();
+        logic_handle();
     }
 }

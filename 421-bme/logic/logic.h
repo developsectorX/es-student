@@ -1,3 +1,3 @@
 #pragma once
 
-void logic_tick(void);
+void logic_handle(void);

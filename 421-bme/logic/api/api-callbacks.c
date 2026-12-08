@@ -1,268 +1,284 @@
-﻿#include "api/api-commands.h"
+#include "api-commands.h"
 #include "bme280-driver.h"
+#include "logic.h"
 #include "platform/platform.h"
-#include "logic/logic.h"
 
 #include <errno.h>
 #include <inttypes.h>
+#include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static platform_bme_bus_t g_bus = { .address = 0x76 };
-
-static bme280_t g_bme = {
-    .interface = &g_bus,
+static platform_bme_bus_t bus = {.address = 0x76};
+static bme280_t sensor = {
+    .interface = &bus,
     .read = platform_bme_read,
     .write = platform_bme_write,
     .time_us = platform_time_us,
     .log = platform_bme_log,
 };
 
-static uint32_t g_tm_period_ms = 0;
-static uint64_t g_tm_next_us = 0;
-static bool g_tm_need_init = true;
+static uint32_t period_ms;
+static uint64_t next_poll_us;
+static bool telemetry_needs_init = true;
 
-static bool parse_hex_u8(const char *s, uint8_t *out)
+static int hex_digit(char c)
 {
-    if (s == NULL || strlen(s) != 4 || s[0] != '0' || (s[1] != 'x' && s[1] != 'X'))
+    if (c >= '0' && c <= '9')
+    {
+        return c - '0';
+    }
+    if (c >= 'A' && c <= 'F')
+    {
+        return c - 'A' + 10;
+    }
+    return -1;
+}
+
+static bool read_byte(const char *text, uint8_t *byte)
+{
+    if (strlen(text) != 4 || text[0] != '0' || text[1] != 'x')
     {
         return false;
     }
-    char *end = NULL;
-    unsigned long v = strtoul(s, &end, 16);
-    if (end == s || *end != '\0' || v > 0xFFu)
+
+    int high = hex_digit(text[2]);
+    int low = hex_digit(text[3]);
+    if (high < 0 || low < 0)
     {
         return false;
     }
-    /* ensure it was exactly 0xNN */
-    *out = (uint8_t)v;
+
+    *byte = (uint8_t)(high * 16 + low);
     return true;
 }
 
-static bool parse_u32(const char *s, uint32_t maxv, uint32_t *out)
+static bool read_decimal(const char *text, uint32_t max, uint32_t *value)
 {
-    if (s == NULL || *s == '\0')
-    {
+    if (*text == '+' || *text == '-')
         return false;
-    }
-    if (*s == '+' || *s == '-')
-    {
-        return false;
-    }
+
+    char *end;
     errno = 0;
-    char *end = NULL;
-    unsigned long v = strtoul(s, &end, 10);
-    if (end == s || *end != '\0' || errno == ERANGE || v > maxv)
-    {
+    unsigned long result = strtoul(text, &end, 10);
+    if (end == text || *end != '\0' || errno == ERANGE || result > max)
         return false;
-    }
-    *out = (uint32_t)v;
+
+    *value = (uint32_t)result;
     return true;
 }
 
-static const char *status_str(bme280_status_t st)
+static const char *status_name(bme280_status_t status)
 {
-    switch (st)
-    {
-    case BME280_OK: return "BME280_OK";
-    case BME280_BAD_ARGUMENT: return "BME280_BAD_ARGUMENT";
-    case BME280_IO_ERROR: return "BME280_IO_ERROR";
-    case BME280_WRONG_DEVICE: return "BME280_WRONG_DEVICE";
-    case BME280_TIMEOUT: return "BME280_TIMEOUT";
-    case BME280_UNIMPLEMENTED: return "BME280_UNIMPLEMENTED";
-    case BME280_NOT_INITIALIZED: return "BME280_NOT_INITIALIZED";
-    default: return "BME280_BAD_ARGUMENT";
-    }
+    static const char *const names[] = {
+        [BME280_OK] = "BME280_OK",
+        [BME280_BAD_ARGUMENT] = "BME280_BAD_ARGUMENT",
+        [BME280_IO_ERROR] = "BME280_IO_ERROR",
+        [BME280_WRONG_DEVICE] = "BME280_WRONG_DEVICE",
+        [BME280_TIMEOUT] = "BME280_TIMEOUT",
+        [BME280_UNIMPLEMENTED] = "BME280_UNIMPLEMENTED",
+        [BME280_NOT_INITIALIZED] = "BME280_NOT_INITIALIZED",
+    };
+    return names[status];
 }
 
-static void print_status(bme280_status_t st)
+static void print_status(bme280_status_t status)
 {
-    puts(status_str(st));
+    puts(status_name(status));
 }
 
-static void cmd_bme_init(const command_t *cmd)
+static void bme_init(const command_t *command)
 {
-    uint8_t addr = g_bus.address;
-
-    if (cmd->argc > 1)
+    if (command->argc > 1)
     {
-        print_status(BME280_BAD_ARGUMENT);
+        puts("BME280_BAD_ARGUMENT");
         return;
     }
-    if (cmd->argc == 1)
+
+    uint8_t address = bus.address;
+    if (command->argc == 1)
     {
-        if (!parse_hex_u8(cmd->argv[0], &addr) || (addr != 0x76 && addr != 0x77))
+        if (!read_byte(command->argv[0], &address) || (address != 0x76 && address != 0x77))
         {
-            print_status(BME280_BAD_ARGUMENT);
+            puts("BME280_BAD_ARGUMENT");
             return;
         }
     }
 
-    g_bus.address = addr;
-    bme280_status_t st = bme280_init(&g_bme);
-    g_tm_need_init = (st != BME280_OK);
-    print_status(st);
+    bus.address = address;
+    bme280_status_t status = bme280_init(&sensor);
+    telemetry_needs_init = status != BME280_OK;
+    print_status(status);
 }
 
-static void cmd_bme_id(const command_t *cmd)
+static void bme_id(const command_t *command)
 {
-    if (cmd->argc != 0)
+    if (command->argc != 0)
     {
-        print_status(BME280_BAD_ARGUMENT);
-        return;
-    }
-    print_status(bme280_check_id(&g_bme));
-}
-
-static void cmd_read_regs(const command_t *cmd)
-{
-    uint8_t reg = 0;
-    uint32_t count = 0;
-
-    if (cmd->argc != 2 || !parse_hex_u8(cmd->argv[0], &reg) || !parse_u32(cmd->argv[1], 256u - (uint32_t)reg, &count) || count == 0)
-    {
-        print_status(BME280_BAD_ARGUMENT);
+        puts("BME280_BAD_ARGUMENT");
         return;
     }
 
-    uint8_t buf[256];
-    bme280_status_t st = bme280_read_reg(&g_bme, reg, buf, count);
-    printf("%s", status_str(st));
-    if (st == BME280_OK)
+    print_status(bme280_check_id(&sensor));
+}
+
+static void read_regs(const command_t *command)
+{
+    if (command->argc != 2)
     {
-        for (uint32_t i = 0; i < count; i++)
+        puts("BME280_BAD_ARGUMENT");
+        return;
+    }
+
+    uint8_t reg;
+    uint32_t count_u32;
+    if (!read_byte(command->argv[0], &reg) || !read_decimal(command->argv[1], 256, &count_u32))
+    {
+        puts("BME280_BAD_ARGUMENT");
+        return;
+    }
+
+    size_t count = (size_t)count_u32;
+    if (count < 1 || count > (size_t)(256u - reg))
+    {
+        puts("BME280_BAD_ARGUMENT");
+        return;
+    }
+
+    uint8_t buffer[256];
+    bme280_status_t status = bme280_read_reg(&sensor, reg, buffer, count);
+    printf("%s", status_name(status));
+    if (status == BME280_OK)
+    {
+        for (size_t i = 0; i < count; i++)
         {
-            printf(" 0x%02X", (unsigned)buf[i]);
+            printf(" 0x%02X", buffer[i]);
         }
     }
-    printf("\n");
+    puts("");
 }
 
-static void cmd_write_reg(const command_t *cmd)
+static void write_reg(const command_t *command)
 {
-    uint8_t reg = 0;
-    uint8_t val = 0;
-    if (cmd->argc != 2 || !parse_hex_u8(cmd->argv[0], &reg) || !parse_hex_u8(cmd->argv[1], &val))
+    if (command->argc != 2)
     {
-        print_status(BME280_BAD_ARGUMENT);
-        return;
-    }
-    print_status(bme280_write_reg(&g_bme, reg, val));
-}
-
-static void cmd_bme_raw(const command_t *cmd)
-{
-    bme280_raw_t raw = {0};
-    bme280_status_t st;
-    if (cmd->argc != 0)
-    {
-        st = BME280_BAD_ARGUMENT;
-    }
-    else
-    {
-        st = bme280_measure_raw(&g_bme, &raw);
-    }
-
-    printf("%s", status_str(st));
-    if (st == BME280_OK)
-    {
-        printf(" %" PRIu32 " %" PRIu32 " %" PRIu32, raw.temperature, raw.pressure, (uint32_t)raw.humidity);
-    }
-    printf("\n");
-}
-
-static void print_sample_line(bme280_status_t st, const bme280_sample_t *s)
-{
-    printf("%s", status_str(st));
-    if (st == BME280_OK)
-    {
-        int32_t t = s->temperature_centi_c;
-        uint32_t t_abs = (t < 0) ? (uint32_t)(-(int64_t)t) : (uint32_t)t;
-        const char *sign = (t < 0) ? "-" : "";
-        uint32_t h = s->humidity_milli_pct;
-        printf(" %s%" PRIu32 ".%02" PRIu32 " \xC2\xB0C, %" PRIu32 " Pa, %" PRIu32 ".%03" PRIu32 " %%RH",
-               sign,
-               t_abs / 100u,
-               t_abs % 100u,
-               s->pressure_pa,
-               h / 1000u,
-               h % 1000u);
-    }
-    printf("\n");
-}
-
-static void cmd_measure(const command_t *cmd)
-{
-    bme280_sample_t sample = {0};
-    bme280_status_t st;
-    if (cmd->argc != 0)
-    {
-        st = BME280_BAD_ARGUMENT;
-    }
-    else
-    {
-        st = bme280_measure(&g_bme, &sample);
-    }
-    print_sample_line(st, &sample);
-}
-
-static void cmd_bme_tm(const command_t *cmd)
-{
-    uint32_t period = 0;
-    if (cmd->argc != 1 || !parse_u32(cmd->argv[0], UINT32_MAX, &period))
-    {
-        print_status(BME280_BAD_ARGUMENT);
+        puts("BME280_BAD_ARGUMENT");
         return;
     }
 
-    g_tm_period_ms = period;
-    g_tm_next_us = platform_time_us(NULL) + (uint64_t)g_tm_period_ms * 1000ull;
-    print_status(BME280_OK);
+    uint8_t reg, value;
+    if (!read_byte(command->argv[0], &reg) || !read_byte(command->argv[1], &value))
+    {
+        puts("BME280_BAD_ARGUMENT");
+        return;
+    }
+
+    print_status(bme280_write_reg(&sensor, reg, value));
 }
 
-void logic_tick(void)
+static void bme_raw(const command_t *command)
 {
-    if (g_tm_period_ms == 0)
+    if (command->argc != 0)
     {
+        puts("BME280_BAD_ARGUMENT");
         return;
     }
 
-    uint64_t now = platform_time_us(NULL);
-    if ((int64_t)(now - g_tm_next_us) < 0)
+    bme280_raw_t raw;
+    bme280_status_t status = bme280_measure_raw(&sensor, &raw);
+    printf("%s", status_name(status));
+    if (status == BME280_OK)
     {
+        printf(" %" PRIu32 " %" PRIu32 " %" PRIu16, raw.temperature, raw.pressure, raw.humidity);
+    }
+    puts("");
+}
+
+static void print_sample(bme280_status_t status, const bme280_sample_t *sample)
+{
+    printf("%s", status_name(status));
+    if (status == BME280_OK)
+    {
+        int32_t t = sample->temperature_centi_c;
+        uint32_t magnitude = (uint32_t)(t < 0 ? -(int64_t)t : t);
+        uint32_t h = sample->humidity_milli_pct;
+
+        printf(" %s%" PRIu32 ".%02" PRIu32 " °C, %" PRIu32
+               " Pa, %" PRIu32 ".%03" PRIu32 " %%RH",
+               t < 0 ? "-" : "", magnitude / 100, magnitude % 100,
+               sample->pressure_pa, h / 1000, h % 1000);
+    }
+
+    puts("");
+}
+
+static void measure(const command_t *command)
+{
+    if (command->argc != 0)
+    {
+        puts("BME280_BAD_ARGUMENT");
         return;
     }
 
-    g_tm_next_us = now + (uint64_t)g_tm_period_ms * 1000ull;
+    bme280_sample_t sample;
+    bme280_status_t status = bme280_measure(&sensor, &sample);
+    print_sample(status, &sample);
+}
 
-    bme280_status_t st = BME280_OK;
-    if (g_tm_need_init)
+static void bme_tm(const command_t *command)
+{
+    if (command->argc != 1)
     {
-        st = bme280_init(&g_bme);
+        puts("BME280_BAD_ARGUMENT");
+        return;
     }
 
-    bme280_sample_t sample = {0};
-    if (st == BME280_OK)
+    uint32_t requested;
+    if (!read_decimal(command->argv[0], UINT32_MAX, &requested))
     {
-        st = bme280_measure(&g_bme, &sample);
+        puts("BME280_BAD_ARGUMENT");
+        return;
     }
 
-    g_tm_need_init = (st != BME280_OK);
-
-    printf("TM ");
-    print_sample_line(st, &sample);
+    period_ms = requested;
+    next_poll_us = platform_time_us(NULL) + (uint64_t)period_ms * 1000;
+    puts("BME280_OK");
 }
 
 const api_command_t api_commands[] = {
-    { "bme_init",  "[address]",            cmd_bme_init  },
-    { "bme_id",    "check chip ID",         cmd_bme_id    },
-    { "read_regs", "<register> <count>",    cmd_read_regs },
-    { "write_reg", "<register> <value>",    cmd_write_reg },
-    { "bme_raw",   "raw T P H",             cmd_bme_raw   },
-    { "measure",   "T, P and H",            cmd_measure   },
-    { "bme_tm",    "<period_ms>",           cmd_bme_tm    },
+    {"bme_init", "[address]", bme_init},
+    {"bme_id", "check chip ID", bme_id},
+    {"read_regs", "<register> <count>", read_regs},
+    {"write_reg", "<register> <value>", write_reg},
+    {"bme_raw", "raw T, P and H", bme_raw},
+    {"measure", "T, P and H", measure},
+    {"bme_tm", "<period_ms>", bme_tm},
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
 
+void logic_handle(void)
+{
+    if (period_ms == 0)
+        return;
+
+    uint64_t now = platform_time_us(NULL);
+    if (now < next_poll_us)
+        return;
+
+    next_poll_us = now + (uint64_t)period_ms * 1000;
+
+    bme280_status_t status = BME280_OK;
+    if (telemetry_needs_init)
+        status = bme280_init(&sensor);
+
+    bme280_sample_t sample;
+    if (status == BME280_OK)
+        status = bme280_measure(&sensor, &sample);
+
+    telemetry_needs_init = status != BME280_OK;
+    printf("TM ");
+    print_sample(status, &sample);
+}
