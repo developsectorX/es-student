@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.15)
 
 set(PICO_BOARD pico)
 include(pico_sdk_import.cmake)
-project(421_bme C CXX ASM)
+project(421_bme)
 pico_sdk_init()
 
 add_compile_options(-Wall)

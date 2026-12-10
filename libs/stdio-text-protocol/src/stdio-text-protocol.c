@@ -1,4 +1,4 @@
-#include "stdio-text-protocol/stdio-text-protocol.h"
+﻿#include "stdio-text-protocol/stdio-text-protocol.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -6,6 +6,7 @@
 #include "pico/stdlib.h"
 
 static char line_buf[STDIO_TEXT_PROTOCOL_LINE_SIZE];
+static char tail_buf[STDIO_TEXT_PROTOCOL_LINE_SIZE];
 static uint32_t line_len = 0;
 static bool line_truncated = false;
 static command_t parsed_command;
@@ -18,19 +19,21 @@ void stdio_text_protocol_init(void)
 
 static const command_t *stdio_text_protocol_finish_line(void)
 {
-    // завершаем строку
+    // Замыкаем строку
     line_buf[line_len] = '\0';
+    memcpy(tail_buf, line_buf, line_len + 1);
 
     parsed_command.name = NULL;
     parsed_command.argc = 0;
     parsed_command.truncated = line_truncated;
+    parsed_command.tail = NULL;
 
     for (uint32_t i = 0; i < STDIO_TEXT_PROTOCOL_MAX_ARGS; i++)
     {
         parsed_command.argv[i] = NULL;
     }
 
-    // пустой кадр (только пробелы) не обрабатываем
+    // Пустая строка (только пробелы) не обрабатывается
     bool has_non_space = false;
     for (uint32_t i = 0; i < line_len; i++)
     {
@@ -47,7 +50,7 @@ static const command_t *stdio_text_protocol_finish_line(void)
         return NULL;
     }
 
-    // делим строку на слова на месте
+    // Делим строку по словам по месту
     char *p = line_buf;
     char *end = line_buf + line_len;
     while (p < end)
@@ -65,6 +68,18 @@ static const command_t *stdio_text_protocol_finish_line(void)
         if (parsed_command.name == NULL)
         {
             parsed_command.name = p;
+            /* tail points to the remainder of the original line after command name */
+            size_t name_offset = (size_t)(p - line_buf);
+            char *t = tail_buf + name_offset;
+            while (*t != '\0' && *t != ' ')
+            {
+                t++;
+            }
+            while (*t == ' ')
+            {
+                t++;
+            }
+            parsed_command.tail = t;
         }
         else if (parsed_command.argc < STDIO_TEXT_PROTOCOL_MAX_ARGS)
         {
@@ -86,7 +101,7 @@ static const command_t *stdio_text_protocol_finish_line(void)
     return &parsed_command;
 }
 
-const command_t *stdio_text_protocol_handle(void)
+static const command_t *stdio_text_protocol_handle_impl(void)
 {
     int ch = getchar_timeout_us(0);
     if (ch == PICO_ERROR_TIMEOUT)
@@ -133,4 +148,14 @@ const command_t *stdio_text_protocol_handle(void)
     }
 
     return NULL;
+}
+
+const command_t *stdio_text_protocol_handle(void)
+{
+    return stdio_text_protocol_handle_impl();
+}
+
+const command_t *stdio_text_protocol_handle_with_tail(void)
+{
+    return stdio_text_protocol_handle_impl();
 }

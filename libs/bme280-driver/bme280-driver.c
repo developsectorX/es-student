@@ -156,7 +156,7 @@ bme280_status_t bme280_init(bme280_t *sensor)
     {
         if (st == BME280_IO_ERROR && sensor->log)
         {
-            sensor->log(sensor->interface, "Не удалось подключиться к датчику ID");
+            sensor->log(sensor->interface, "Не удалось прочитать регистр ID");
         }
         return st;
     }
